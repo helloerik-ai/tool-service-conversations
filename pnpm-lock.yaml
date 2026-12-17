@@ -13,8 +13,8 @@ importers:
         version: https://codeload.github.com/helloerik-ai/tool-service-runtime/tar.gz/519efb0057bdc03b9ea5358482cf86f208c4fbbc
     devDependencies:
       '@helloerik-ai/tool-service-deployment':
-        specifier: git+https://github.com/helloerik-ai/tool-service-deployment.git#cc59deb1fa74f4a44ce541b68f97ae3de4aee2f5
-        version: https://codeload.github.com/helloerik-ai/tool-service-deployment/tar.gz/cc59deb1fa74f4a44ce541b68f97ae3de4aee2f5(@helloerik-ai/tool-service-runtime@https://codeload.github.com/helloerik-ai/tool-service-runtime/tar.gz/519efb0057bdc03b9ea5358482cf86f208c4fbbc)
+        specifier: git+https://github.com/helloerik-ai/tool-service-deployment.git#8d59c2ebc309809ffb4190a05b227af72d75ccee
+        version: https://codeload.github.com/helloerik-ai/tool-service-deployment/tar.gz/8d59c2ebc309809ffb4190a05b227af72d75ccee(@helloerik-ai/tool-service-runtime@https://codeload.github.com/helloerik-ai/tool-service-runtime/tar.gz/519efb0057bdc03b9ea5358482cf86f208c4fbbc)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
@@ -183,8 +183,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@helloerik-ai/tool-service-deployment@https://codeload.github.com/helloerik-ai/tool-service-deployment/tar.gz/cc59deb1fa74f4a44ce541b68f97ae3de4aee2f5':
-    resolution: {tarball: https://codeload.github.com/helloerik-ai/tool-service-deployment/tar.gz/cc59deb1fa74f4a44ce541b68f97ae3de4aee2f5}
+  '@helloerik-ai/tool-service-deployment@https://codeload.github.com/helloerik-ai/tool-service-deployment/tar.gz/8d59c2ebc309809ffb4190a05b227af72d75ccee':
+    resolution: {tarball: https://codeload.github.com/helloerik-ai/tool-service-deployment/tar.gz/8d59c2ebc309809ffb4190a05b227af72d75ccee}
     version: 0.1.0
     engines: {node: '>=24.15.0'}
     hasBin: true
@@ -305,7 +305,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@helloerik-ai/tool-service-deployment@https://codeload.github.com/helloerik-ai/tool-service-deployment/tar.gz/cc59deb1fa74f4a44ce541b68f97ae3de4aee2f5(@helloerik-ai/tool-service-runtime@https://codeload.github.com/helloerik-ai/tool-service-runtime/tar.gz/519efb0057bdc03b9ea5358482cf86f208c4fbbc)':
+  '@helloerik-ai/tool-service-deployment@https://codeload.github.com/helloerik-ai/tool-service-deployment/tar.gz/8d59c2ebc309809ffb4190a05b227af72d75ccee(@helloerik-ai/tool-service-runtime@https://codeload.github.com/helloerik-ai/tool-service-runtime/tar.gz/519efb0057bdc03b9ea5358482cf86f208c4fbbc)':
     optionalDependencies:
       '@helloerik-ai/tool-service-runtime': https://codeload.github.com/helloerik-ai/tool-service-runtime/tar.gz/519efb0057bdc03b9ea5358482cf86f208c4fbbc
 

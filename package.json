@@ -27,7 +27,7 @@
     "@helloerik-ai/tool-service-runtime": "git+https://github.com/helloerik-ai/tool-service-runtime.git#519efb0057bdc03b9ea5358482cf86f208c4fbbc"
   },
   "devDependencies": {
-    "@helloerik-ai/tool-service-deployment": "git+https://github.com/helloerik-ai/tool-service-deployment.git#cc59deb1fa74f4a44ce541b68f97ae3de4aee2f5",
+    "@helloerik-ai/tool-service-deployment": "git+https://github.com/helloerik-ai/tool-service-deployment.git#8d59c2ebc309809ffb4190a05b227af72d75ccee",
     "@types/node": "^24.0.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"

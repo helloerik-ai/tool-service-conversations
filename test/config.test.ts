@@ -17,12 +17,15 @@ test('runtime configuration fixes each environment to its Erik API and service o
     assert.throws(() => readConfig({ ...base, PUBLIC_URL: 'https://other-dev.helloerik.ai' }), /does not match/);
 });
 
-test('descriptors use tool-service identity and block unprovisioned Dev', async () => {
+test('descriptors use tool-service identity and exact deployment evidence', async () => {
     const dev = await readEnvironment('environments/dev.json');
     assert.equal(dev.serviceId, 'conversation-tools');
     assert.equal(dev.erikApiUrl, 'https://api-dev.helloerik.ai');
-    assert.match(dev.deploymentBlockedReason ?? '', /not provisioned/);
-    await assert.rejects(readEnvironment('environments/dev.json', true), /not provisioned/);
+    assert.equal(dev.deployHost, 'runner@34.51.246.205');
+    assert.equal(dev.targetIdentifier, 'conversation-tools-dev');
+    assert.equal(dev.expectedManifestRevision, 1);
+    assert.equal(dev.deploymentBlockedReason, undefined);
+    await readEnvironment('environments/dev.json', true);
     const production = await readEnvironment('environments/production.json');
     assert.equal(production.serviceId, 'conversation-tools');
     assert.equal(production.erikApiUrl, 'https://api.helloerik.ai');

@@ -5,7 +5,7 @@
   "serviceOrigin": "https://conversation-tools-dev.helloerik.ai",
   "targetIdentifier": "conversation-tools-dev",
   "podName": "pod-conversation-tools-dev-node",
-  "deployHost": "runner@CHANGE_ME",
+  "deployHost": "runner@34.51.246.205",
   "remoteRoot": "/var/lib/pods/conversation-tools-dev/src",
   "requiredSettings": [
     "ERIK_ENVIRONMENT",
@@ -14,5 +14,5 @@
     "HOST",
     "ERIK_TOOL_SERVICE_REGISTRATION_SECRET"
   ],
-  "deploymentBlockedReason": "Dev is not provisioned; runner, pod revision, route, DNS, target marker, private settings, and operator-confirmed manifest revision are unknown"
+  "expectedManifestRevision": 1
 }
