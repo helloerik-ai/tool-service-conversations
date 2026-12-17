@@ -1,10 +1,10 @@
 {
   "environment": "production",
-  "serviceId": "tool-service-name",
+  "serviceId": "conversation-tools",
   "erikApiUrl": "https://api.helloerik.ai",
-  "serviceOrigin": "https://tool-service-name.helloerik.ai",
-  "targetIdentifier": "tool-service-name",
-  "podName": "velumi-managed-tool-service-name",
+  "serviceOrigin": "https://conversation-tools.helloerik.ai",
+  "targetIdentifier": "conversation-tools",
+  "podName": "velumi-managed-conversation-tools",
   "deployHost": "velumi-github-source-only",
   "remoteRoot": "/velumi-managed",
   "requiredSettings": [
@@ -14,5 +14,5 @@
     "HOST",
     "ERIK_TOOL_SERVICE_REGISTRATION_SECRET"
   ],
-  "deploymentBlockedReason": "Provision the Production service and record the operator-confirmed manifest revision before deployment"
+  "deploymentBlockedReason": "Production is not provisioned; source revision, service settings, and operator-confirmed manifest revision are unknown"
 }

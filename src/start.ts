@@ -1,6 +1,6 @@
 import { createToolServiceApp } from './app.js';
 import { readConfig } from './config.js';
-import { exampleTextStats } from './example.js';
+import { conversationTools } from './conversations.js';
 import { manifest } from './manifest.js';
 import { readBuildCommit } from './provenance.js';
 import { nextRegistrationDelay, registrationOptions, ToolServiceRegistration } from './registration.js';
@@ -13,7 +13,7 @@ const server = createToolServiceApp({
     buildCommit,
     manifest,
     registration: registration.current,
-    tools: { example_text_stats: exampleTextStats },
+    tools: conversationTools,
 });
 
 async function register(): Promise<void> {

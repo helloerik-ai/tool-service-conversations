@@ -1,12 +1,12 @@
 {
   "environment": "dev",
-  "serviceId": "tool-service-name",
+  "serviceId": "conversation-tools",
   "erikApiUrl": "https://api-dev.helloerik.ai",
-  "serviceOrigin": "https://tool-service-name-dev.helloerik.ai",
-  "targetIdentifier": "tool-service-name-dev",
-  "podName": "pod-tool-service-name-dev-node",
+  "serviceOrigin": "https://conversation-tools-dev.helloerik.ai",
+  "targetIdentifier": "conversation-tools-dev",
+  "podName": "pod-conversation-tools-dev-node",
   "deployHost": "runner@CHANGE_ME",
-  "remoteRoot": "/var/lib/pods/tool-service-name-dev/src",
+  "remoteRoot": "/var/lib/pods/conversation-tools-dev/src",
   "requiredSettings": [
     "ERIK_ENVIRONMENT",
     "ERIK_API_URL",
@@ -14,5 +14,5 @@
     "HOST",
     "ERIK_TOOL_SERVICE_REGISTRATION_SECRET"
   ],
-  "deploymentBlockedReason": "Provision the isolated Dev tool-service pod, route, DNS, target marker, private settings, and operator-confirmed manifest revision before deployment"
+  "deploymentBlockedReason": "Dev is not provisioned; runner, pod revision, route, DNS, target marker, private settings, and operator-confirmed manifest revision are unknown"
 }
