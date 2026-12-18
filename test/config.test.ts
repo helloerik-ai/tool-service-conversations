@@ -23,7 +23,7 @@ test('descriptors use tool-service identity and exact deployment evidence', asyn
     assert.equal(dev.erikApiUrl, 'https://api-dev.helloerik.ai');
     assert.equal(dev.deployHost, 'runner@34.51.246.205');
     assert.equal(dev.targetIdentifier, 'conversation-tools-dev');
-    assert.equal(dev.expectedManifestRevision, 1);
+    assert.equal(dev.expectedManifestRevision, 2);
     assert.equal(dev.deploymentBlockedReason, undefined);
     await readEnvironment('environments/dev.json', true);
     const production = await readEnvironment('environments/production.json');
