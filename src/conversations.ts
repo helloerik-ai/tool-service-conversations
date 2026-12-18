@@ -9,6 +9,7 @@ const MAX_RUN_TEXT_LENGTH = 100_000;
 const MAX_RUN_ERROR_LENGTH = 1_000;
 const MAX_STARTED_BY_LENGTH = 254;
 const RUN_STATUSES = new Set(['running', 'completed', 'failed', 'interrupted']);
+const LOWERCASE_UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
 type ConversationMetadata = Record<string, JsonValue> & {
     id: string;
@@ -72,6 +73,11 @@ function responseIdentifier(value: unknown, outcome: 'not-started' | 'unknown'):
     if (typeof value !== 'string' || value.length < 1 || value.length > MAX_ID_LENGTH || /[/?#]/u.test(value)) {
         throw invalidApiResponse(outcome);
     }
+    return value;
+}
+
+function responseLowercaseUuid(value: unknown, outcome: 'not-started' | 'unknown'): string {
+    if (typeof value !== 'string' || !LOWERCASE_UUID.test(value)) throw invalidApiResponse(outcome);
     return value;
 }
 
@@ -164,7 +170,15 @@ export const createConversation: ToolHandler = async (argumentsValue, context) =
         path: '/api/conversations',
         body: { shared: current.shared },
     }), 'unknown');
-    return mutationResult(created);
+    const conversationId = responseLowercaseUuid(created.id, 'unknown');
+    const result = mutationResult(created);
+    return {
+        $erik: {
+            version: 1,
+            modelResult: result,
+            clientAction: { type: 'open_conversation', conversationId },
+        },
+    };
 };
 
 export const getConversation: ToolHandler = async (argumentsValue, context) => {
@@ -223,10 +237,7 @@ export const startConversationRun: ToolHandler = async (argumentsValue, context)
     const response = record(await context.erik.request({
         method: 'POST',
         path: `/api/conversations/${encodeURIComponent(target.id)}/runs`,
-        body: {
-            text,
-            excludedToolServiceIds: ['conversation-tools'],
-        },
+        body: { text },
     }), 'unknown');
     const runId = responseIdentifier(response.id, 'unknown');
     return { conversationId: target.id, runId };

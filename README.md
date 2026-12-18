@@ -9,15 +9,15 @@ The service publishes `/health` and `/.well-known/erik-tool-service.json`, regis
 The reviewed manifest in [`src/manifest.ts`](src/manifest.ts) exposes exactly these tools:
 
 1. `list_conversations` reads current metadata, lists up to 50 API-visible conversations, excludes the current conversation, and excludes private conversations when the current conversation is shared.
-2. `create_conversation` creates a conversation with the current conversation's `shared` setting.
+2. `create_conversation` creates a conversation with the current conversation's `shared` setting, returns its bounded metadata to the model, and asks the client to open it.
 3. `get_conversation` returns bounded metadata for another conversation.
 4. `rename_conversation` changes another conversation's title.
 5. `set_conversation_sharing` changes another conversation's sharing setting.
-6. `start_conversation_run` starts a run in another conversation and excludes `conversation-tools` from that run.
+6. `start_conversation_run` starts a run in another conversation with conversation tools retained for recursive delegation.
 7. `get_conversation_run` polls a bounded run snapshot and is safe to repeat.
 8. `abort_conversation` aborts the active run in another conversation and reports whether the API interrupted one.
 
-The implementation in [`src/conversations.ts`](src/conversations.ts) accepts only model-controlled target ids, titles, text, and sharing choices. Actor id, organization id, current conversation id, invocation id, request id, and excluded service ids come from trusted code or the claimed invocation and are never model arguments.
+The implementation in [`src/conversations.ts`](src/conversations.ts) accepts only model-controlled target ids, titles, text, and sharing choices. Actor id, organization id, current conversation id, invocation id, request id, excluded service ids, lineage, and model selection come from trusted code or the claimed invocation and are never model arguments.
 
 ## Audience Rules
 
@@ -42,11 +42,11 @@ The capability uses these existing Erik routes:
 3. `GET /api/conversations/{id}/metadata`
 4. `PATCH /api/conversations/{id}` with `{ title }`, returning `{ updated: true }`; successful rename then refreshes target metadata
 5. `POST /api/conversations/{id}/share` with `{ shared }`
-6. `POST /api/conversations/{id}/runs` with `{ text, excludedToolServiceIds: ['conversation-tools'] }`, returning a snapshot id in `id`
+6. `POST /api/conversations/{id}/runs` with `{ text }`, returning a snapshot id in `id`; erik-api derives authenticated lineage and automatically delivers the terminal child-run report
 7. `GET /api/conversations/{id}/runs/{runId}`, returning the ClientRun projected by the polling tool
 8. `POST /api/conversations/{id}/abort`, returning `{ interrupted, elapsedMs }`
 
-Mutations are dispatched once. Create and run-start do not send a model-controlled or raw invocation request id. Delegated erik-api derives a namespaced request id from the authenticated invocation principal, so an exact replay of the same invocation converges while request ids cannot collide across principals or capabilities. A transport failure, cancellation, timeout, unreadable success response, or server failure after dispatch produces an `unknown` outcome and is not retried. Polling run status is a repeatable read.
+Mutations are dispatched once. Create and run-start do not send a model-controlled or raw invocation request id. Run-start also sends no exclusion, lineage, or model fields. Delegated erik-api derives a namespaced request id and child lineage from the authenticated invocation principal, so an exact replay of the same invocation converges while request ids cannot collide across principals or capabilities. Erik API, not this service, delivers the report when a child run terminates. A transport failure, cancellation, timeout, unreadable success response, or server failure after dispatch produces an `unknown` outcome and is not retried. Polling run status is a repeatable read.
 
 ## Architecture
 

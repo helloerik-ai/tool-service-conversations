@@ -16,6 +16,7 @@ const currentPrivate = { id: 'current', title: 'Current', shared: false, history
 const currentShared = { ...currentPrivate, shared: true };
 const targetPrivate = { id: 'target', title: 'Target', shared: false, history: ['secret'], metrics: { cost: 9 } };
 const targetShared = { ...targetPrivate, shared: true };
+const createdId = '123e4567-e89b-42d3-a456-426614174000';
 
 function toolGrants(toolName: string): ToolServiceApiGrant[] {
     const tool = manifest.tools.find(candidate => candidate.name === toolName);
@@ -74,7 +75,15 @@ function successfulResponder(): (call: ApiCall) => Response {
     let renamed = false;
     return call => {
         if (call.path === '/api/conversations') {
-            if (call.method === 'POST') return Response.json({ id: 'created', title: null, shared: false, secret: 'drop' });
+            if (call.method === 'POST') {
+                return Response.json({
+                    id: createdId,
+                    title: null,
+                    shared: false,
+                    clientAction: { type: 'unsafe', url: 'drop', title: 'drop', actionId: 'drop' },
+                    $erik: { unsafe: true },
+                });
+            }
             return Response.json([currentPrivate, targetShared]);
         }
         if (call.path === '/api/conversations/current/metadata') return Response.json(currentPrivate);
@@ -170,6 +179,53 @@ test('manifest exposes exactly eight tools with tight model arguments and route 
     const outputProperties = getRun.outputSchema.properties as Record<string, unknown>;
     assert.deepEqual(outputProperties.startedBy, { type: 'string', minLength: 1, maxLength: 254 });
     assert.deepEqual(outputProperties.textTruncated, { type: 'boolean', const: true });
+
+    const create = manifest.tools.find(tool => tool.name === 'create_conversation');
+    assert.ok(create?.outputSchema);
+    assert.deepEqual(create.outputSchema, {
+        type: 'object',
+        properties: {
+            $erik: {
+                type: 'object',
+                properties: {
+                    version: { const: 1 },
+                    modelResult: {
+                        type: 'object',
+                        properties: {
+                            conversation: {
+                                type: 'object',
+                                properties: {
+                                    id: { type: 'string', minLength: 1, maxLength: 200 },
+                                    title: { anyOf: [{ type: 'string', maxLength: 100 }, { type: 'null' }] },
+                                    shared: { type: 'boolean' },
+                                },
+                                required: ['id', 'title', 'shared'],
+                                additionalProperties: false,
+                            },
+                        },
+                        required: ['conversation'],
+                        additionalProperties: false,
+                    },
+                    clientAction: {
+                        type: 'object',
+                        properties: {
+                            type: { const: 'open_conversation' },
+                            conversationId: {
+                                type: 'string',
+                                pattern: '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$',
+                            },
+                        },
+                        required: ['type', 'conversationId'],
+                        additionalProperties: false,
+                    },
+                },
+                required: ['version', 'modelResult', 'clientAction'],
+                additionalProperties: false,
+            },
+        },
+        required: ['$erik'],
+        additionalProperties: false,
+    });
 });
 
 test('all eight tools use exact route sequences and return only projected fields', async () => {
@@ -187,7 +243,13 @@ test('all eight tools use exact route sequences and return only projected fields
         {
             tool: 'create_conversation', argumentsValue: {},
             paths: ['/api/conversations/current/metadata', '/api/conversations'],
-            result: { conversation: { id: 'created', title: null, shared: false } },
+            result: {
+                $erik: {
+                    version: 1,
+                    modelResult: { conversation: { id: createdId, title: null, shared: false } },
+                    clientAction: { type: 'open_conversation', conversationId: createdId },
+                },
+            },
         },
         {
             tool: 'get_conversation', argumentsValue: { conversationId: 'target' },
@@ -239,7 +301,7 @@ test('all eight tools use exact route sequences and return only projected fields
     }
 });
 
-test('creation and run start omit requestId for API-derived namespaced replay identity', async () => {
+test('creation and run start omit service-controlled lineage and replay fields', async () => {
     const created = await invoke('create_conversation', {}, successfulResponder(), { invocationId: 'create-invocation' });
     assert.deepEqual(created.calls[1], {
         method: 'POST',
@@ -255,11 +317,29 @@ test('creation and run start omit requestId for API-derived namespaced replay id
     assert.deepEqual(started.calls[2], {
         method: 'POST',
         path: '/api/conversations/target/runs',
-        body: {
-            text: 'Do this',
-            excludedToolServiceIds: ['conversation-tools'],
-        },
+        body: { text: 'Do this' },
     });
+});
+
+test('create treats a non-lowercase-UUID upstream id as unknown after one dispatch', async () => {
+    for (const id of ['not-a-uuid', '123E4567-E89B-42D3-A456-426614174000']) {
+        let creates = 0;
+        const { response, calls } = await invoke('create_conversation', {}, call => {
+            if (call.path === '/api/conversations/current/metadata') return Response.json(currentPrivate);
+            creates += 1;
+            return Response.json({ id, title: null, shared: false });
+        });
+        const text = await response.text();
+        assert.equal(response.status, 502);
+        assert.equal(creates, 1);
+        assert.deepEqual(calls.map(call => call.path), [
+            '/api/conversations/current/metadata',
+            '/api/conversations',
+        ]);
+        assert.match(text, /invalid_api_response/);
+        assert.match(text, /"outcome":"unknown"/);
+        assert.doesNotMatch(text, /open_conversation/);
+    }
 });
 
 test('requires claimed current conversation and refuses the current conversation without API activity', async () => {

@@ -15,11 +15,11 @@ This repository is `tool-service-conversations`, an independently deployed Node 
 ## Conversation Rules
 
 1. Derive the current conversation only from the claimed invocation context. Refuse every tool when that context has no conversation.
-2. Never accept actor id, organization id, current conversation id, invocation id, request id, or exclusion ids as model arguments.
+2. Never accept actor id, organization id, current conversation id, invocation id, request id, exclusion ids, lineage, or model selection as model arguments.
 3. `list_conversations` must read current metadata before the bare conversation array. Exclude the current conversation, and when current is shared filter every private entry before projection.
 4. Read current and target metadata before every target operation. A shared current conversation must refuse a private target and refuse changing a shared target to private before mutation. A private current conversation may use API-visible actor-owned private targets and same-organization shared targets.
 5. Create conversations with the current conversation's sharing flag. Do not send `requestId`; erik-api derives a namespaced request id from the authenticated invocation principal and preserves exact invocation replay.
-6. Start runs with exactly `excludedToolServiceIds: ['conversation-tools']` and no `requestId` field.
+6. Start runs with only the submitted `text`. Erik API derives authenticated lineage, retains conversation tools for recursive delegation, and delivers terminal child-run reports; this service sends no request id, exclusion, lineage, or model fields and does not deliver reports.
 7. Return only bounded projected fields. Conversation titles are at most 100 characters and submitted turn text at most 32,000. Polling returns ClientRun status only from `running`, `completed`, `failed`, or `interrupted`, with required nonempty phase and string start time, plus bounded optional API-supplied final text up to 100,000 characters, error, `startedBy` up to 254 characters, and `textTruncated` only as literal `true`. Never return raw upstream objects, history, tool details, metrics, authorization data, credentials, or secrets.
 8. Treat run polling as repeatable. Dispatch each mutation at most once; never redispatch after an unknown result.
 

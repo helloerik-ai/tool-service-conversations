@@ -34,6 +34,35 @@ const conversationOutput = {
     additionalProperties: false,
 } satisfies Record<string, JsonValue>;
 
+const createConversationOutput = {
+    type: 'object',
+    properties: {
+        $erik: {
+            type: 'object',
+            properties: {
+                version: { const: 1 },
+                modelResult: conversationOutput,
+                clientAction: {
+                    type: 'object',
+                    properties: {
+                        type: { const: 'open_conversation' },
+                        conversationId: {
+                            type: 'string',
+                            pattern: '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$',
+                        },
+                    },
+                    required: ['type', 'conversationId'],
+                    additionalProperties: false,
+                },
+            },
+            required: ['version', 'modelResult', 'clientAction'],
+            additionalProperties: false,
+        },
+    },
+    required: ['$erik'],
+    additionalProperties: false,
+} satisfies Record<string, JsonValue>;
+
 const metadataGrant = { method: 'GET', path: '/api/conversations/{conversationId}/metadata' } as const;
 const grants = (...values: ToolServiceApiGrant[]): ToolServiceApiGrant[] => values;
 
@@ -66,7 +95,7 @@ export const manifest = parseToolServiceManifest({
             title: 'Create conversation',
             description: 'Creates a conversation with the current conversation sharing setting.',
             inputSchema: emptyInput,
-            outputSchema: conversationOutput,
+            outputSchema: createConversationOutput,
             api: grants(metadataGrant, { method: 'POST', path: '/api/conversations' }),
         },
         {
@@ -112,7 +141,7 @@ export const manifest = parseToolServiceManifest({
         {
             name: 'start_conversation_run',
             title: 'Start conversation run',
-            description: 'Starts one background run in another allowed conversation without conversation tools.',
+            description: 'Starts one background run in another allowed conversation with recursive delegation available.',
             inputSchema: {
                 type: 'object',
                 properties: {
