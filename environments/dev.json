@@ -14,5 +14,5 @@
     "HOST",
     "ERIK_TOOL_SERVICE_REGISTRATION_SECRET"
   ],
-  "expectedManifestRevision": 1
+  "expectedManifestRevision": 2
 }
